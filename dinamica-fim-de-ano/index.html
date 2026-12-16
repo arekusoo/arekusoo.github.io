@@ -161,6 +161,9 @@ body.waiting .wait{display:grid}
 .role>span:last-child{font-size:14.5px;color:#d2d2d2;max-width:32ch}
 .role[data-r=voter]{background:var(--white);color:var(--graphite)}
 .role[data-r=voter]>span:last-child{color:var(--iron)}
+.role[aria-disabled=true]{opacity:.45;transform:none!important;cursor:not-allowed}
+.role .lock{display:none;font:700 13px Exo,sans-serif;color:var(--citrus)}
+.role[aria-disabled=true] .lock{display:block}
 .ric{width:66px;height:66px;border-radius:20px;background:var(--citrus);display:grid;place-items:center;margin-bottom:4px}
 .enote{min-height:20px;margin:16px 0 0!important;font:600 14px Sora,sans-serif!important}
 .wdots{margin-bottom:22px}
@@ -284,7 +287,7 @@ body.inmenu .menu{display:block}
     <input id="eName" maxlength="40" autocomplete="nickname" placeholder="Como a turma vai te ver">
     <p class="eerr" id="eErr"></p>
     <div class="eroles">
-      <button class="role" data-r="host"><span class="ric"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><b>Sou o apresentador</b><span>Escolhe a dinâmica, vira as cartas, define o tempo da votação e revela.</span></button>
+      <button class="role" data-r="host"><span class="ric"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><b>Sou o apresentador</b><span class="lock" id="hostLock"></span><span>Escolhe a dinâmica, vira as cartas, define o tempo da votação e revela.</span></button>
       <button class="role" data-r="voter"><span class="ric"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 12l4 4L17 8"/><rect x="2.5" y="2.5" width="19" height="19" rx="4"/></svg></span><b>Vou votar</b><span>Acompanha a tela do apresentador e vota em quem é cada curiosidade.</span></button>
     </div>
     <p class="enote" id="eNote"></p>
@@ -677,8 +680,9 @@ function showEntry(){role=null;isHost=false;G=null;GM=null;stage.innerHTML='';
   try{const s=JSON.parse(localStorage.getItem('dinamica-perfil'));if(s&&typeof s.n==='string'&&!$('eName').value)$('eName').value=s.n;}catch(e){}
   $('eErr').textContent='';setPres({host:false,hs:null,st:null,g:null,cur:null,vote:null});entryNote();liveUI();setTimeout(()=>$('eName').focus(),60);}
 function entryNote(){const n=$('eNote');if(!document.body.classList.contains('inentry'))return;const h=hostPeer(),v=viewers().length;
+  const hb=document.querySelector('.role[data-r=host]');hb.setAttribute('aria-disabled',h?'true':'false');$('hostLock').textContent=h?`🔒 ${nmOf(h)} já está apresentando`:'';
   n.textContent=h?`${nmOf(h)} já está apresentando · ${v} na sala`:v>1?`${v} pessoas na sala · ninguém apresentando ainda`:'';}
-function enter(r){const nm=$('eName').value.trim().replace(/\s+/g,' ').slice(0,40);
+function enter(r){if(r==='host'&&hostPeer()){$('eErr').textContent=`${nmOf(hostPeer())} já está apresentando. Entre para votar.`;entryNote();return;}const nm=$('eName').value.trim().replace(/\s+/g,' ').slice(0,40);
   if(!nm){$('eErr').textContent='Digite seu nome para entrar';$('eName').focus();
     if(!RM)$('eName').animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'translateX(0)'}],{duration:300});return;}
   myName=nm;role=r;isHost=r==='host';try{localStorage.setItem('dinamica-perfil',JSON.stringify({n:nm,r}))}catch(e){}
@@ -690,7 +694,7 @@ document.querySelectorAll('.role').forEach(b=>b.onclick=()=>enter(b.dataset.r));
 $('eName').addEventListener('keydown',e=>{if(e.key==='Enter')$('eName').blur();});
 $('eName').addEventListener('input',()=>{$('eErr').textContent='';});
 $('bRole').onclick=showEntry;
-$('wSolo').onclick=()=>enter('host');
+$('wSolo').onclick=()=>{showEntry();enter('host');};
 function waitUI(){const w=role==='voter'&&!G;document.body.classList.toggle('waiting',w);if(!w)return;
   $('wT').textContent=`Oi, ${myName}!`;const so=$('wSolo');so.hidden=true;
   if(!liveTried)$('wP').textContent='Conectando à sala…';
