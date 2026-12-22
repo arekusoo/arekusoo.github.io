@@ -24,6 +24,7 @@ const depois = (f, ms) => { const t = setTimeout(f, Math.max(0, ms)); relogios.p
 const euNaMesa = () => v?.jogadores.find((p) => p.id === v.eu);
 const jogadorDe = (id, vis = v) => vis.jogadores.find((p) => p.id === id) ?? vis.resultado?.linhas.find((l) => l.id === id);
 const minhaVez = () => v?.fase === 'jogando' && v.vez === v.eu;
+const listar = (l) => l.length > 1 ? `${l.slice(0, -1).join(', ')} e ${l.at(-1)}` : l[0] ?? '';
 const emJogo = (x = v) => ['espiar', 'jogando', 'placar'].includes(x?.fase);
 
 // ================= medidas: tudo cai em pixels inteiros da tela =================
@@ -150,7 +151,7 @@ function mostrarEstado() {
   // cadeiras
   const lista = adversarios(), ids = new Set(lista.map((p) => p.id));
   for (const [id, l] of lugares) if (!ids.has(id)) { l.raiz.remove(); lugares.delete(id); }
-  for (const p of lista) mostrarLugar(p);
+  chegando = 0; for (const p of lista) mostrarLugar(p);
   mostrarEuNaEspera(eu);
   posicionar();
 
@@ -197,6 +198,7 @@ function apontar(id, sim) {
   const s = p.querySelector('.seta');
   if (sim && !s) { const n = icone('seta'); n.classList.add('seta'); p.append(n); } else if (!sim) s?.remove();
 }
+let chegando = 0;
 function mostrarLugar(p) {
   let l = lugares.get(p.id);
   if (!l) {
@@ -217,7 +219,10 @@ function mostrarLugar(p) {
   l.corpo.querySelector('.segura')?.remove();
   if (v.fase === 'jogando' && v.vez === p.id && v.naMao) l.corpo.append(naMaoDele());
   l.raiz.querySelector('.soma')?.remove();
-  if (l.novo) { l.novo = false; surgir(l.corpo); }
+  if (l.novo) {
+    l.novo = false; const atraso = p.robo && espera ? 260 + 170 * (chegando++ % 9) : 0;
+    surgir(l.corpo, { atraso }); if (atraso) { surgir(l.nome, { atraso }); depoisSolto(() => som.tocar('entrou'), atraso); }
+  }
 }
 let meuLugar = null;
 function mostrarEuNaEspera(eu) {
@@ -256,7 +261,7 @@ function mostrarFala() {
     if (falta > 60) { falar('Prepare a memória…'); cronometrar(0); depois(espiar, falta); } else espiar();
     return;
   }
-  cronometrar(v.prazo + desvio, 30_000);
+  cronometrar(v.prazo && v.prazo + desvio, 30_000); // sem prazo quando os robôs estão esperando a pessoa voltar
   if (minhaVez()) return falar({ comprar: escolha ? 'Toque na sua carta que vai sair' : 'Sua vez! Compre do monte ou pegue o descarte', escolher: 'Troque por uma das suas ou descarte', encerrar: 'Quer parar a rodada ou passar a vez?' }[v.passo], true);
   falar({ comprar: `Vez de ${quem.nome}`, escolher: `${quem.nome} comprou do monte`, encerrar: `${quem.nome} decide se para` }[v.passo]);
 }
@@ -290,8 +295,9 @@ function mostrarRecepcao() {
     for (const k of [3, 2, 1]) depoisSolto(() => { if (r.dataset.modo !== 'contagem') return; n.textContent = k; som.tocar('conta'); surgir(n, { rig: 340, am: 14 }); }, fim - k * 1000 - Date.now());
     return;
   }
-  const texto = on.length < 2 ? 'Chame mais gente: precisa de pelo menos 2 pessoas' : faltam === 0 ? 'Todo mundo pronto!' : plural(faltam, 'Falta 1 pessoa dar pronto', `Faltam ${faltam} darem pronto`);
-  const chave = [on.length, faltam].join();
+  const soEu = faltam === 1 && !euNaMesa().pronto;
+  const texto = on.length < 2 ? 'Chame mais gente: precisa de pelo menos 2 pessoas' : faltam === 0 ? 'Todo mundo pronto!' : soEu ? 'Só falta você dar pronto' : plural(faltam, 'Falta 1 pessoa dar pronto', `Faltam ${faltam} darem pronto`);
+  const chave = [on.length, faltam, soEu].join();
   if (r.dataset.modo === chave) return;
   r.dataset.modo = chave;
   const chamar = el('button', 'botao', icone('link'), 'Chamar amigos');
@@ -323,6 +329,11 @@ const cenas = {
   saiu() { som.tocar('saiu'); },
   pronto(e, n) { if (e.v) som.tocar('pronto'); const l = e.j === n.eu ? meuLugar : lugares.get(e.j); if (l) quicar(l.corpo); v = n; mostrarEstado(); },
   'contagem-parou'() { $('recepcao').dataset.modo = ''; },
+
+  'trocou-robo'(e, n) {
+    const eu = e.j.includes(n.eu), nomes = eu && e.nomes.length === 1 ? ['Você'] : e.nomes;
+    if (nomes.length) recado(`${listar(nomes)} ${plural(nomes.length, 'entrou', 'entraram')} no lugar de ${listar(e.robos)}`);
+  },
 
   async rodada(e, n) {
     fecharFolha('placar'); fecharFolha('podio');
@@ -361,7 +372,7 @@ const cenas = {
       apontar('monte', false); apontar('descarte', false);
       $('comprada').replaceChildren(c);
       saltar(c, (p) => ({ transform: `translateY(${(1 - p) * 9 * geo.px}px) scale(${1 + 0.05 * p})` }), { rig: 240, am: 15 });
-      await pausa(120); som.tocar('virar'); await virar(c, true);
+      await pausa(120); som.tocar('virar'); await Promise.race([virar(c, true), pausa(330)]); // viu a carta, já pode tocar: a mola termina sozinha
     } else {
       const l = lugares.get(e.j); if (!l) return;
       const alvo = naMaoDele(); alvo.style.visibility = 'hidden'; l.corpo.append(alvo);
@@ -505,7 +516,7 @@ async function abrirPlacar(n) {
     const cheios = res.linhas.filter((l) => l.total >= n.limite);
     resto.prepend(el('p', '', cheios.length === 1 ? `${cheios[0].id === n.eu ? 'Você chegou' : cheios[0].nome + ' chegou'} a ${n.limite} pontos: fim da partida!` : `${cheios.length} pessoas chegaram a ${n.limite} pontos: fim da partida!`));
     continuar.textContent = 'Ver quem venceu a partida'; continuar.onclick = () => { som.tocar('toque'); fecharFolha('placar'); abrirPodio(n); }; } else if (jogadorDe(n.eu, n)?.cartas) {
-    const fim = n.prazo + desvio, conta = () => { const s = Math.max(0, Math.ceil((fim - Date.now()) / 1000)); if (!continuar.disabled) continuar.textContent = `Próxima rodada (${s})`; };
+    const conta = () => { const { prazo } = v?.fase === 'placar' ? v : n; if (!continuar.disabled) continuar.textContent = prazo ? `Próxima rodada (${Math.max(0, Math.ceil((prazo + desvio - Date.now()) / 1000))})` : 'Próxima rodada'; };
     conta(); relogioPlacar = setInterval(conta, 500);
     continuar.onclick = () => { som.tocar('toque'); continuar.disabled = true; continuar.textContent = 'Esperando os outros…'; rede.mandar({ t: 'continuar' }); };
   } else { continuar.disabled = true; continuar.textContent = 'Você entra na próxima rodada'; }
@@ -590,28 +601,37 @@ function mostrarEntrada() {
     const rotulo = el('label', '', 'Seu nome'); rotulo.htmlFor = 'nome';
     const bichos = el('div', 'bichos', ...BICHOS.map(([txt], i) => { const r = el('input'); Object.assign(r, { type: 'radio', name: 'bicho', value: i, checked: i === perfil.bicho }); r.setAttribute('aria-label', txt); r.onchange = () => { perfil.bicho = i; som.acordar(); som.tocar('toque'); }; return el('label', '', bicho(i), r); }));
     const leque = el('div', 'leque', el('i'), el('i'), el('i')), logo = el('h1', 'logo'); logo.setAttribute('aria-label', 'Valete');
-    const entrar = el('button', 'botao forte', 'Sentar à mesa'), regras = el('button', 'redondo ajuda', icone('ajuda')); regras.setAttribute('aria-label', 'Como jogar'); entrar.type = 'submit'; regras.type = 'button';
+    const entrar = el('button', 'botao forte', 'Sentar à mesa'), robos = el('button', 'botao robos', icone('robo'), el('span', '', 'Jogar\u00a0com robôs')), regras = el('button', 'redondo ajuda', icone('ajuda')); regras.setAttribute('aria-label', 'Como jogar'); entrar.type = robos.type = 'submit'; regras.type = 'button';
     regras.onclick = () => { som.tocar('toque'); abrirOpcoes('regras'); };
-    const f = el('form', 'ficha painel', el('div', '', rotulo, nome), el('fieldset', '', el('legend', '', 'Seu bicho'), bichos)); f.id = 'ficha'; entrar.setAttribute('form', 'ficha');
+    const f = el('form', 'ficha painel', el('div', '', rotulo, nome), el('fieldset', '', el('legend', '', 'Seu bicho'), bichos)); f.id = 'ficha'; for (const b of [entrar, robos]) b.setAttribute('form', 'ficha');
+    // o "ir" do teclado também clica no primeiro botão, só que sem toque: aí vale a última escolha
+    let comRobos = false; robos.onclick = () => { comRobos = true; }; entrar.onclick = (e) => { if (e.detail) comRobos = false; };
     f.onsubmit = (e) => {
       e.preventDefault(); som.acordar();
       perfil.nome = nome.value.trim();
       if (!perfil.nome) { tremer(f); nome.focus(); nota.textContent = 'Escreva seu nome para sentar à mesa'; return; }
-      nome.blur(); guarda.por('perfil', perfil); som.tocar('pronto'); saindo = false; rede.entrar(); acordado();
+      nome.blur(); guarda.por('perfil', perfil); som.tocar('pronto'); saindo = false; rede.entrar(comRobos); comRobos = false; acordado();
     };
     const nota = el('p', 'nota'); nota.id = 'nota';
-    s.append(el('div', 'capa', leque, logo), nota, f, entrar, regras);
+    const acoes = el('div', 'acoes', entrar, robos);
+    s.append(el('div', 'capa', leque, logo), nota, f, acoes, regras);
     [...leque.children].forEach((c, i) => saltar(c, (p) => ({ transform: `translate(${(1 - p) * (40 - i * 40)}px, ${(1 - p) * 90}px) rotate(${(1 - p) * (i - 1) * 24}deg)`, opacity: Math.min(1, p * 3) }), { atraso: 120 + i * 90, rig: 150, am: 13 }));
     saltar(logo, (p) => ({ transform: `scale(${0.3 + 0.7 * p}, ${1.5 - 0.5 * p})`, opacity: Math.min(1, p * 3) }), { atraso: 420, rig: 200, am: 13 });
-    [nota, f, entrar].forEach((x, i) => surgir(x, { atraso: 560 + i * 80 }));
+    [nota, f, acoes].forEach((x, i) => surgir(x, { atraso: 560 + i * 80 }));
     medir();
   }
-  const l = v.jogadores.filter((p) => p.on), nomes = l.map((p) => p.nome), lista = nomes.length > 3 ? `${nomes.slice(0, 3).join(', ')} e mais ${nomes.length - 3}` : nomes.join(nomes.length === 2 ? ' e ' : ', ');
+  const l = v.jogadores.filter((p) => p.on && !p.robo), bots = v.jogadores.filter((p) => p.robo).length, nomes = l.map((p) => p.nome);
+  const lista = nomes.length > 3 ? `${nomes.slice(0, 3).join(', ')} e mais ${nomes.length - 3}` : listar(nomes), robos = `${bots} ${plural(bots, 'robô', 'robôs')}`;
   // cada pessoa tem o seu bicho: os que já sentaram ficam apagados e o meu pula para o próximo livre, como a mesa faz
-  const usados = new Set(l.length && v.jogadores.length < BICHOS.length ? v.jogadores.map((p) => p.bicho) : []);
+  const gente = v.jogadores.filter((p) => !p.robo), usados = new Set(l.length && gente.length < BICHOS.length ? gente.map((p) => p.bicho) : []);
   let livre = perfil.bicho; while (usados.has(livre)) livre = (livre + 1) % BICHOS.length;
   s.querySelectorAll('.bichos input').forEach((r, i) => { r.disabled = usados.has(i); r.checked = i === livre; r.setAttribute('aria-label', BICHOS[i][0] + (usados.has(i) ? ', já está na mesa' : '')); });
-  $('nota').textContent = cheia ? 'Mesa cheia, 10 de 10. Assim que alguém sair, toque de novo' : !l.length ? 'Mesa vazia: seja a primeira pessoa a sentar' : emJogo() ? `Partida rolando com ${l.length} ${plural(l.length, 'pessoa', 'pessoas')}. Você entra na próxima rodada` : `${plural(l.length, 'Já está na mesa', 'Já estão na mesa')}: ${lista}`;
+  // robôs só com a mesa vazia
+  const b = s.querySelector('.robos'); b.disabled = !v.robos; b.setAttribute('aria-label', 'Jogar com robôs' + (v.robos ? '' : ', só com a mesa vazia'));
+  $('nota').textContent = cheia ? 'Mesa cheia, 10 de 10. Assim que alguém sair, toque de novo'
+    : !l.length ? (v.robos ? 'Mesa vazia: seja a primeira pessoa a sentar' : 'Esperando quem caiu voltar para a mesa')
+    : emJogo() ? `Partida rolando com ${l.length} ${plural(l.length, 'pessoa', 'pessoas')}${bots ? ` e ${robos}` : ''}. Você entra na próxima rodada`
+    : `${plural(l.length, 'Já está na mesa', 'Já estão na mesa')}: ${lista}${bots ? `, com ${robos}` : ''}`;
 }
 
 // ================= opções: som, regras e sair =================

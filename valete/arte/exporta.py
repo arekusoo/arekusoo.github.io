@@ -4,6 +4,7 @@ from figuras import *
 from verso import verso, icone_chapeu
 from logo import logo
 from bichos import BICHOS
+from robos import ROBOS
 SAIDA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'img'); os.makedirs(SAIDA, exist_ok=True)
 MW, MH = 15, 21
 def mini_base(papel, fio, lado):
@@ -70,6 +71,7 @@ def grade(telas, cols, w, h, pad=1):
     for k, t in enumerate(telas): s.colar(t, (k % cols)*(w+2*pad)+pad, (k//cols)*(h+2*pad)+pad)
     return s
 ICONES = {
+ 'robo':       [".....##.....",".....##.....","..########..",".##########.","##..####..##","##..####..##","############","############",".##......##.",".##########.","..########..","............"],
  'engrenagem': ["....####....",".##.####.##.",".##########.","..########..","####....####","###......###","###......###","####....####","..########..",".##########.",".##.####.##.","....####...."],
  'som':        ["......#.....",".....##...#.","....###....#","######..#..#","######...#.#","######...#.#","######...#.#","######...#.#","######..#..#","....###....#",".....##...#.","......#....."],
  'mudo':       ["......#.....",".....##.....","....###.....","######......","######.#...#","######..#.#.","######...#..","######..#.#.","######.#...#","....###.....",".....##.....","......#....."],
@@ -95,6 +97,7 @@ def main():
     micro(None, 'c').img().save(f'{SAIDA}/micro-verso.png')
     for i, (n, v, g) in enumerate([('e','J',17), ('o','J',5), ('c','J',-7)]): leque(n, v, g).img().save(f'{SAIDA}/leque{i+1}.png')
     grade([f() for _, _, f, _ in BICHOS], 10, 24, 24).img().save(f'{SAIDA}/bichos.png')
+    grade([f() for _, _, f, _ in ROBOS], 3, 24, 24).img().save(f'{SAIDA}/robos.png')
     logo().img().save(f'{SAIDA}/logo.png')
     f = Tela(56, 9)      # naipes que passam na faixa do "quero parar"
     for i, n in enumerate('cepo'): f.ascii(4+i*14, 0 if n == 'p' else 1, NAIPE7[n], {'#': '#a81843'})

@@ -1,7 +1,10 @@
 // Conexão com a mesa: reconecta sozinha quando a internet cai ou o celular é desbloqueado.
 export function conectar({ url, token, perfil, aoReceber, aoConectar }) {
-  let ws = null, viva = true, tentativas = 0, espera = 0, relogio = 0, sentado = false, deviaSair = false;
+  let ws = null, viva = true, tentativas = 0, espera = 0, relogio = 0, sentado = false, deviaSair = false, comRobos = false;
   const cru = (m) => { if (ws?.readyState === 1) ws.send(typeof m === 'string' ? m : JSON.stringify(m)); };
+
+  // os robôs só vêm se a mesa estiver vazia; se a partida expirou enquanto o celular dormia, voltam junto
+  const pedirLugar = () => cru({ t: 'entrar', token, ...perfil(), ...(comRobos && { robos: true }) });
 
   function abrir() {
     clearTimeout(espera);
@@ -10,7 +13,7 @@ export function conectar({ url, token, perfil, aoReceber, aoConectar }) {
     este.onopen = () => {
       tentativas = 0;
       aoConectar(true);
-      cru(sentado ? { t: 'entrar', token, ...perfil() } : { t: 'ola', token });
+      if (sentado) pedirLugar(); else cru({ t: 'ola', token });
       if (deviaSair) { cru({ t: 'sair' }); deviaSair = false; } // saiu enquanto estava sem internet
       vigiar();
     };
@@ -18,7 +21,7 @@ export function conectar({ url, token, perfil, aoReceber, aoConectar }) {
       vigiar();
       if (e.data === 'pong') return;
       let m; try { m = JSON.parse(e.data); } catch { return; }
-      if (m.t === 'estado') sentado = !!m.v.eu;
+      if (m.t === 'estado') { sentado = !!m.v.eu; if (sentado) comRobos = !!m.v.jogadores?.some((p) => p.robo); }
       aoReceber(m);
     };
     este.onclose = (e) => {
@@ -42,8 +45,8 @@ export function conectar({ url, token, perfil, aoReceber, aoConectar }) {
   abrir();
   return {
     mandar: cru,
-    entrar() { sentado = true; deviaSair = false; cru({ t: 'entrar', token, ...perfil() }); },
-    sair() { sentado = false; deviaSair = ws?.readyState !== 1; cru({ t: 'sair' }); },
+    entrar(robos = false) { sentado = true; deviaSair = false; comRobos = robos; pedirLugar(); },
+    sair() { sentado = comRobos = false; deviaSair = ws?.readyState !== 1; cru({ t: 'sair' }); },
     retomar() { viva = true; abrir(); },
   };
 }

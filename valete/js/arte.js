@@ -9,7 +9,10 @@ export const BICHOS = [
   ['Onça', '#ffe6b8'], ['Arara', '#ffd0d8'], ['Boto', '#c9ecf7'], ['Capivara', '#d6efc4'], ['Preguiça', '#ffd9ae'],
   ['Tucano', '#fff0a8'], ['Jacaré', '#ffd3e2'], ['Mico-leão', '#c6ebdc'], ['Tatu', '#ffe0d0'], ['Lobo-guará', '#e4d6f7'],
 ];
+// robôs da mesa, desenhados em img/robos.png; no jogo o número deles vem depois dos bichos: 10, 11 e 12
+const ROBO = 10, FUNDO_ROBO = '#5b4a7d';
 const ICONES = {
+  robo: 'M5 0h2v1h-2zM5 1h2v1h-2zM2 2h8v1h-8zM1 3h10v1h-10zM0 4h2v1h-2zM4 4h4v1h-4zM10 4h2v1h-2zM0 5h2v1h-2zM4 5h4v1h-4zM10 5h2v1h-2zM0 6h12v1h-12zM0 7h12v1h-12zM1 8h2v1h-2zM9 8h2v1h-2zM1 9h10v1h-10zM2 10h8v1h-8z',
   engrenagem: 'M4 0h4v1h-4zM1 1h2v1h-2zM4 1h4v1h-4zM9 1h2v1h-2zM1 2h10v1h-10zM2 3h8v1h-8zM0 4h4v1h-4zM8 4h4v1h-4zM0 5h3v1h-3zM9 5h3v1h-3zM0 6h3v1h-3zM9 6h3v1h-3zM0 7h4v1h-4zM8 7h4v1h-4zM2 8h8v1h-8zM1 9h10v1h-10zM1 10h2v1h-2zM4 10h4v1h-4zM9 10h2v1h-2zM4 11h4v1h-4z',
   som: 'M6 0h1v1h-1zM5 1h2v1h-2zM10 1h1v1h-1zM4 2h3v1h-3zM11 2h1v1h-1zM0 3h6v1h-6zM8 3h1v1h-1zM11 3h1v1h-1zM0 4h6v1h-6zM9 4h1v1h-1zM11 4h1v1h-1zM0 5h6v1h-6zM9 5h1v1h-1zM11 5h1v1h-1zM0 6h6v1h-6zM9 6h1v1h-1zM11 6h1v1h-1zM0 7h6v1h-6zM9 7h1v1h-1zM11 7h1v1h-1zM0 8h6v1h-6zM8 8h1v1h-1zM11 8h1v1h-1zM4 9h3v1h-3zM11 9h1v1h-1zM5 10h2v1h-2zM10 10h1v1h-1zM6 11h1v1h-1z',
   mudo: 'M6 0h1v1h-1zM5 1h2v1h-2zM4 2h3v1h-3zM0 3h6v1h-6zM0 4h6v1h-6zM7 4h1v1h-1zM11 4h1v1h-1zM0 5h6v1h-6zM8 5h1v1h-1zM10 5h1v1h-1zM0 6h6v1h-6zM9 6h1v1h-1zM0 7h6v1h-6zM8 7h1v1h-1zM10 7h1v1h-1zM0 8h6v1h-6zM7 8h1v1h-1zM11 8h1v1h-1zM4 9h3v1h-3zM5 10h2v1h-2zM6 11h1v1h-1z',
@@ -59,8 +62,8 @@ export function mini(c = null) {
   return e;
 }
 export function bicho(n) {
-  const e = el('span', 'bicho', el('b'));
-  e.style.setProperty('--b', n); e.style.setProperty('--fundo', BICHOS[n][1]);
+  const robo = n >= ROBO, e = el('span', robo ? 'bicho robo' : 'bicho', el('b'));
+  e.style.setProperty('--b', robo ? n - ROBO : n); e.style.setProperty('--fundo', robo ? FUNDO_ROBO : BICHOS[n][1]);
   return e;
 }
 

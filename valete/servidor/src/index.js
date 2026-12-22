@@ -1,6 +1,6 @@
 // Servidor do Valete na Cloudflare: um Worker na porta e um Durable Object que é a mesa.
 import { DurableObject } from 'cloudflare:workers';
-import { Sala } from './sala.js';
+import { Sala, REGRAS } from './sala.js';
 
 export default {
   async fetch(pedido, env) {
@@ -20,7 +20,7 @@ export class Mesa extends DurableObject {
       this.sala = new Sala({ estado: await ctx.storage.get('sala') });
       // se o servidor reiniciou, quem não está mais conectado conta como caído
       const vivos = new Set(ctx.getWebSockets().map((ws) => this.id(ws)));
-      for (const p of this.sala.s.jogadores) if (p.on && !vivos.has(p.id)) this.sala.caiu(p.id);
+      for (const p of [...this.sala.s.jogadores]) if (p.on && !p.robo && !vivos.has(p.id)) this.sala.caiu(p.id);
     });
   }
 
@@ -42,7 +42,7 @@ export class Mesa extends DurableObject {
       const token = typeof m.token === 'string' && /^[\w-]{16,64}$/.test(m.token) ? m.token : null;
       if (!token) return;
       this.passarTempo();
-      const id = m.t === 'entrar' ? this.sala.entrar(token, m.nome, m.bicho) : this.sala.voltar(token);
+      const id = m.t === 'entrar' ? this.sala.entrar(token, m.nome, m.bicho, m.robos === true ? REGRAS.robos : 0) : this.sala.voltar(token);
       if (id) {
         ws.serializeAttachment({ id });
         for (const outro of this.ctx.getWebSockets()) if (outro !== ws && this.id(outro) === id) { outro.serializeAttachment(null); outro.close(4001, 'aberto em outra tela'); }

@@ -41,6 +41,7 @@ button { cursor: pointer; touch-action: manipulation; }
 .bicho { position: relative; display: block; width: calc(var(--u)*26); height: calc(var(--u)*26); background: var(--creme); clip-path: var(--q2); }
 .bicho::before { content: ''; position: absolute; inset: var(--u); background: var(--fundo); clip-path: var(--q1); }
 .bicho b { position: absolute; inset: var(--u); width: calc(var(--u)*24); height: calc(var(--u)*24); background-image: url(img/bichos.png); background-size: calc(var(--u)*260) calc(var(--u)*26); background-position: calc(var(--u) * (var(--b) * -26 - 1)) calc(var(--u) * -1); }
+.bicho.robo b { background-image: url(img/robos.png); background-size: calc(var(--u)*78) calc(var(--u)*26); }
 .icone { display: inline-block; flex: none; width: calc(var(--u)*12); height: calc(var(--u)*12); }
 .logo { display: block; width: calc(var(--u)*154); height: calc(var(--u)*50); background-image: url(img/logo.png); background-size: 100% 100%; }
 
@@ -172,8 +173,12 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .bichos label:has(:disabled), .bichos :disabled { cursor: default; }
 .bichos label:has(:disabled) .bicho { filter: grayscale(1); opacity: .38; }
 .bichos label:has(:focus-visible) { background: var(--preto); clip-path: var(--q2); }
-#entrada .botao { width: calc(var(--u)*170); max-width: 100%; }
-#entrada .nota { max-width: calc(var(--u)*170); text-align: center; padding: calc(var(--u)*2) calc(var(--u)*6); background: var(--fundo-verde); clip-path: var(--q2); }
+/* o principal à direita, perto do polegar, como em "Passar | Quero parar" */
+.acoes { display: flex; flex-direction: row-reverse; gap: calc(var(--u)*4); width: calc(var(--u)*170); max-width: 100%; }
+.acoes .botao { flex: 1 1 auto; padding-inline: calc(var(--u)*5); white-space: nowrap; }
+.acoes .robos { flex: 0 1 auto; font-size: var(--t1); text-align: left; }
+.acoes .robos span { width: min-content; white-space: normal; }
+#entrada .nota { max-width: calc(var(--u)*170); text-align: center; text-wrap: balance; padding: calc(var(--u)*2) calc(var(--u)*6); background: var(--fundo-verde); clip-path: var(--q2); }
 
 /* ---------- placar e pódio ---------- */
 .cheia { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #123527f7; padding: calc(var(--sobe) + var(--u)*8) calc(var(--u)*6) calc(var(--desce) + var(--u)*6); }
