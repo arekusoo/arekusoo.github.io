@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Valete</title>
+<meta name="description" content="Jogo de cartas online para até 10 amigos: memorize suas cartas, troque pelas menores e peça para parar na hora certa.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta property="og:title" content="Valete, o jogo de cartas">
+<meta property="og:description" content="Memorize suas cartas, troque pelas menores e peça para parar na hora certa. Entra na mesa!">
+<meta property="og:image" content="https://arekusoo.github.io/valete/img/capa.png">
+<meta property="og:url" content="https://arekusoo.github.io/valete/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#a3163f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Valete">
+<link rel="manifest" href="valete.webmanifest">
+<link rel="icon" href="img/icone-app.png">
+<link rel="apple-touch-icon" href="img/icone-app.png">
+<link rel="preload" href="fonte/jersey-10.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="valete.css">
+</head>
+<body>
+<canvas id="pano" aria-hidden="true"></canvas>
+<div id="jogo" hidden>
+
+  <header id="topo">
+    <p id="rodada"></p>
+    <button id="abrir-opcoes" class="redondo" aria-label="Opções"></button>
+  </header>
+
+  <main id="mesa">
+    <div id="lugares"></div>
+    <div id="centro">
+      <button id="monte" class="pilha" aria-label="Comprar do monte"><span class="rotulo"></span></button>
+      <button id="descarte" class="pilha" aria-label="Descarte"><span class="rotulo"></span></button>
+      <div id="comprada"></div>
+    </div>
+    <div id="recepcao" class="painel"></div>
+    <div id="fala"><p id="aviso" role="status" aria-live="polite"></p><div id="tempo" aria-hidden="true"><b></b></div></div>
+    <p id="plateia" class="painel" hidden>Você entra na próxima rodada, com 0 pontos</p>
+    <div id="mao" role="group" aria-label="Sua mão"></div>
+  </main>
+
+  <footer id="base"></footer>
+</div>
+
+<section id="entrada" hidden></section>
+<section id="placar" class="cheia" hidden></section>
+<section id="podio" class="cheia" hidden></section>
+<div id="ar" aria-hidden="true"></div>
+<div id="faixa" aria-hidden="true" hidden></div>
+<div id="grito" aria-hidden="true" hidden></div>
+<canvas id="confete" aria-hidden="true"></canvas>
+<div id="opcoes" class="fundo" hidden></div>
+<div id="rede" role="status" hidden>Reconectando…</div>
+<section id="computador" class="cheia" hidden></section>
+<section id="deitado" class="cheia" hidden></section>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

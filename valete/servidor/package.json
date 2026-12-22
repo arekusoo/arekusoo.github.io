@@ -1,0 +1,19 @@
+{
+  "name": "valete",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Servidor do jogo de cartas Valete (Cloudflare Workers + Durable Objects)",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "cloudflare": {
+    "bindings": {
+      "MESA": { "description": "A mesa do jogo: guarda a partida e conecta os celulares em tempo real." }
+    }
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
