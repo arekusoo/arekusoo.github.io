@@ -73,11 +73,13 @@ function posicionar() {
   const tetoCentro = geo.topo + (lista.length ? 52 : 14), sobra = geo.yFala - 14 - tetoCentro - 74;
   geo.yCentro = tetoCentro + Math.max(sobra < 0 ? -2 : 1, Math.round(sobra * 0.5));
   $('centro').classList.toggle('apertado', sobra < 12);
+  const esbarra = pos.some((p) => p.y < geo.topo + 12 && Math.min(Math.abs(p.x - geo.cx + 30), Math.abs(p.x - geo.cx - 30)) < 25);
+  $('centro').classList.toggle('seta-baixa', esbarra && geo.yCentro - geo.topo - 57 < 20);
   $('entrada').classList.toggle('curta', geo.H < 322);
   const m = $('monte').style, d = $('descarte').style, c = $('comprada').style, cx = Math.round(geo.cx);
   m.left = (cx - 56) * u + 'px'; d.left = (cx + 4) * u + 'px'; m.top = d.top = geo.yCentro * u + 'px';
   c.left = (cx - 56) * u + 'px'; c.top = (geo.yCentro - 9) * u + 'px';
-  $('fala').style.top = geo.yFala * u + 'px'; $('mao').style.top = geo.yMao * u + 'px'; $('plateia').style.top = (geo.yMao + 14) * u + 'px';
+  $('fala').style.top = (geo.yMao - 5) * u + 'px'; $('mao').style.top = geo.yMao * u + 'px'; $('plateia').style.top = (geo.yMao + 14) * u + 'px';
   const r = $('recepcao').style; r.top = (tetoCentro + 2) * u + 'px';
 }
 
@@ -141,7 +143,7 @@ function cronometrar(fim, total) {
 function mostrarEstado() {
   const eu = euNaMesa(), minha = minhaVez(), passo = v.passo;
   $('jogo').hidden = !v.eu; $('entrada').hidden = !!v.eu;
-  if (!v.eu) return mostrarEntrada();
+  if (!v.eu) { if ($('pano').dataset.modo === 'mesa') { desenharPano(); relogios.forEach(clearTimeout); relogios = []; cronometrar(0); som.clima(true); } return mostrarEntrada(); }
   if ($('pano').dataset.modo !== 'mesa') desenharPano();
 
   $('rodada').textContent = treinando && !emJogo() ? 'Treino com robôs' : emJogo() ? `Rodada ${v.rodada}` : '';
@@ -411,12 +413,17 @@ const cenas = {
   async parou(e, n) { await revelar(e.j, n); },
   encerrou(e) { fecharFolha('placar'); revelando = false; som.clima(true); if (e.motivo === 'faltou-gente') recado('A partida parou: sobrou pouca gente na mesa'); },
 };
+let tGrito = 0;
 function gritar(txt) {
   if (calmo.matches) return;
   const g = $('grito'); g.textContent = txt; g.hidden = false; g.style.top = (geo.yFala - 13) * geo.px + 'px';
+  $('fala').classList.add('calada'); clearTimeout(tGrito);
   g.getAnimations().forEach((a) => a.cancel());
   saltar(g, (p) => ({ transform: `scale(${0.2 + 0.8 * p}, ${1.7 - 0.7 * p})`, opacity: Math.min(1, p * 4) }), { rig: 260, am: 14 });
-  setTimeout(() => g.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-40%) scale(.7, 1.2)', opacity: 0 }], { duration: 170, easing: 'ease-in' }).finished.then(() => { g.hidden = true; }).catch(() => {}), 820);
+  tGrito = setTimeout(() => {
+    g.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-40%) scale(.7, 1.2)', opacity: 0 }], { duration: 170, easing: 'ease-in' }).finished.then(() => { g.hidden = true; }).catch(() => {});
+    $('fala').classList.remove('calada'); surgir($('aviso'), { rig: 320, am: 20 });
+  }, 820);
 }
 async function embaralhar(ms) {
   som.tocar('carta'); const a = carta(), b = carta(), r = ret(cartaMonte), ar = $('ar'), u = geo.px;
@@ -461,7 +468,7 @@ async function revelar(id, n) {
     quicar(a, 1.1); if (l.id === n.eu) mao.forEach((m, i) => quicar(m.b, 1, { delay: i * 90 }));
   }
   await pausa(res.linhas.length > 6 ? 2300 : 1800);
-  await abrirPlacar(n);
+  if (v.eu === n.eu) await abrirPlacar(n);
   revelando = false;
 }
 async function faixa(p, texto) {
@@ -543,7 +550,7 @@ function recado(txt, ms = 4200) {
 
 // ================= fila: uma jogada animada de cada vez =================
 const fila = [];
-let ocupado = false;
+let ocupado = false, saindo = false, epoca = 0; // cada saída da mesa abre outra época: cenas da anterior não contam mais
 function receber(m) {
   if (m.t === 'cheia') { cheia = true; return v && mostrarEntrada(); }
   if (m.t === 'outra-tela') return outraTela();
@@ -553,16 +560,20 @@ function receber(m) {
 }
 async function rodar() {
   if (ocupado) return;
-  ocupado = true;
+  ocupado = true; const minha = epoca;
   while (fila.length) {
-    const m = fila.shift(), n = m.v, voltei = !v || v.eu !== n.eu || document.hidden;
+    const m = fila.shift(), n = m.v;
+    if (saindo && n.eu) continue; // ainda é a partida de onde acabei de sair
+    saindo = false;
+    const voltei = !v || !n.eu || v.eu !== n.eu || document.hidden; // quem está na porta de entrada não vê a partida dos outros
     ritmo.v = fila.length > 5 ? 6 : fila.length > 2 ? 2.4 : 1;
     desvio = m.chegou - n.agora;
     if (n.eu) cheia = false;
     try {
-      if (v && !voltei) for (const e of m.ev) await cenas[e.e]?.(e, n);
+      if (v && !voltei) for (const e of m.ev) { await cenas[e.e]?.(e, n); if (minha !== epoca) return; }
       else if (n.fase === 'placar' && n.eu && n.resultado) { v = n; mostrarEstado(); await abrirPlacar(n); }
-    } catch (erro) { console.error(erro); }
+    } catch (erro) { if (minha === epoca) console.error(erro); }
+    if (minha !== epoca) return; // saí da mesa no meio desta cena: outra volta da fila já cuida do resto
     const antes = v; v = n; revelando = false;
     if (n.fase !== 'placar' && antes?.fase === 'placar' && !n.resultado) fecharFolha('placar');
     mostrarEstado();
@@ -586,7 +597,7 @@ function mostrarEntrada() {
       e.preventDefault(); som.acordar();
       perfil.nome = nome.value.trim();
       if (!perfil.nome) { tremer(f); nome.focus(); nota.textContent = 'Escreva seu nome para sentar à mesa'; return; }
-      nome.blur(); guarda.por('perfil', perfil); som.tocar('pronto'); rede.entrar(); acordado();
+      nome.blur(); guarda.por('perfil', perfil); som.tocar('pronto'); saindo = false; rede.entrar(); acordado();
     };
     const nota = el('p', 'nota'); nota.id = 'nota';
     s.append(el('div', 'capa', leque, logo), nota, f, entrar, regras);
@@ -596,7 +607,11 @@ function mostrarEntrada() {
     medir();
   }
   const l = v.jogadores.filter((p) => p.on), nomes = l.map((p) => p.nome), lista = nomes.length > 3 ? `${nomes.slice(0, 3).join(', ')} e mais ${nomes.length - 3}` : nomes.join(nomes.length === 2 ? ' e ' : ', ');
-  $('nota').textContent = cheia ? 'Mesa cheia, 10 de 10. Assim que alguém sair, toque de novo' : !l.length ? 'Mesa vazia: seja a primeira pessoa a sentar' : emJogo() ? `Partida rolando com ${l.length} pessoas. Você entra na próxima rodada` : `${plural(l.length, 'Já está na mesa', 'Já estão na mesa')}: ${lista}`;
+  // cada pessoa tem o seu bicho: os que já sentaram ficam apagados e o meu pula para o próximo livre, como a mesa faz
+  const usados = new Set(l.length && v.jogadores.length < BICHOS.length ? v.jogadores.map((p) => p.bicho) : []);
+  let livre = perfil.bicho; while (usados.has(livre)) livre = (livre + 1) % BICHOS.length;
+  s.querySelectorAll('.bichos input').forEach((r, i) => { r.disabled = usados.has(i); r.checked = i === livre; r.setAttribute('aria-label', BICHOS[i][0] + (usados.has(i) ? ', já está na mesa' : '')); });
+  $('nota').textContent = cheia ? 'Mesa cheia, 10 de 10. Assim que alguém sair, toque de novo' : !l.length ? 'Mesa vazia: seja a primeira pessoa a sentar' : emJogo() ? `Partida rolando com ${l.length} ${plural(l.length, 'pessoa', 'pessoas')}. Você entra na próxima rodada` : `${plural(l.length, 'Já está na mesa', 'Já estão na mesa')}: ${lista}`;
 }
 
 // ================= opções: som, regras e sair =================
@@ -630,7 +645,13 @@ function abrirOpcoes(qual) {
   const caixa = el('div', 'caixa painel', ...c); caixa.setAttribute('role', 'dialog'); caixa.setAttribute('aria-modal', 'true'); caixa.setAttribute('aria-label', c[0].textContent);
   f.replaceChildren(caixa); f.hidden = false; surgir(caixa, { rig: 280, am: 20 }); caixa.querySelector('button')?.focus({ preventScroll: true });
 }
-function sairDaMesa() { fecharOpcoes(); fecharFolha('placar'); fecharFolha('podio'); som.tocar('saiu'); fila.length = 0; rede.sair(); }
+function sairDaMesa() { // a porta aparece na hora, sem esperar a animação que estiver no meio nem a resposta da mesa
+  fecharOpcoes(); fecharFolha('placar'); fecharFolha('podio'); som.tocar('saiu');
+  epoca++; saindo = true; ocupado = false; fila.length = 0; revelando = false;
+  const ficam = v.jogadores.filter((p) => p.id !== v.eu);
+  v = { ...v, eu: null, jogadores: ficam, fase: ficam.length < 2 ? 'espera' : v.fase }; mostrarEstado();
+  rede.sair(); trava?.release().catch(() => {}); trava = null;
+}
 function outraTela() {
   const b = el('button', 'botao verde', 'Jogar nesta tela'); b.onclick = () => { fecharOpcoes(); rede.retomar(); };
   $('opcoes').replaceChildren(el('div', 'caixa painel', el('h2', '', 'Mesa aberta em outra tela'), el('p', '', 'Você entrou no Valete em outra aba ou aparelho.'), b)); $('opcoes').hidden = false;

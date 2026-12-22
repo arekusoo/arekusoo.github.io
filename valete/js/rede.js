@@ -1,6 +1,6 @@
 // Conexão com a mesa: reconecta sozinha quando a internet cai ou o celular é desbloqueado.
 export function conectar({ url, token, perfil, aoReceber, aoConectar }) {
-  let ws = null, viva = true, tentativas = 0, espera = 0, relogio = 0, sentado = false;
+  let ws = null, viva = true, tentativas = 0, espera = 0, relogio = 0, sentado = false, deviaSair = false;
   const cru = (m) => { if (ws?.readyState === 1) ws.send(typeof m === 'string' ? m : JSON.stringify(m)); };
 
   function abrir() {
@@ -11,13 +11,14 @@ export function conectar({ url, token, perfil, aoReceber, aoConectar }) {
       tentativas = 0;
       aoConectar(true);
       cru(sentado ? { t: 'entrar', token, ...perfil() } : { t: 'ola', token });
+      if (deviaSair) { cru({ t: 'sair' }); deviaSair = false; } // saiu enquanto estava sem internet
       vigiar();
     };
     este.onmessage = (e) => {
       vigiar();
       if (e.data === 'pong') return;
       let m; try { m = JSON.parse(e.data); } catch { return; }
-      if (m.t === 'estado' && m.v.eu) sentado = true;
+      if (m.t === 'estado') sentado = !!m.v.eu;
       aoReceber(m);
     };
     este.onclose = (e) => {
@@ -41,8 +42,8 @@ export function conectar({ url, token, perfil, aoReceber, aoConectar }) {
   abrir();
   return {
     mandar: cru,
-    entrar() { sentado = true; cru({ t: 'entrar', token, ...perfil() }); },
-    sair() { sentado = false; cru({ t: 'sair' }); },
+    entrar() { sentado = true; deviaSair = false; cru({ t: 'entrar', token, ...perfil() }); },
+    sair() { sentado = false; deviaSair = ws?.readyState !== 1; cru({ t: 'sair' }); },
     retomar() { viva = true; abrir(); },
   };
 }
