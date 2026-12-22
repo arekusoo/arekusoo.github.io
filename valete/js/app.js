@@ -5,6 +5,8 @@ import { saltar, surgir, quicar, tremer, virar, voar, contar, pausa, ritmo, calm
 import { som, vibrar } from './som.js';
 
 const { SERVIDOR = '', LINK = location.href.split('#')[0], SO_CELULAR = true } = config;
+// #teste no fim do link: abre também no computador e senta uma pessoa nova por aba, para conferir a mesa online
+const CONFERIR = location.hash === '#teste';
 const $ = (id) => document.getElementById(id);
 const guarda = {
   ler(k, p) { try { return JSON.parse(localStorage.getItem('valete.' + k)) ?? p; } catch { return p; } },
@@ -642,7 +644,7 @@ for (const t of ['pointerdown', 'pointerup', 'click', 'keydown']) addEventListen
 
 function conferirTela() {
   const ua = navigator.userAgent, toque = navigator.maxTouchPoints > 0;
-  const computador = SO_CELULAR && (!toque || /Windows NT|CrOS/.test(ua));
+  const computador = SO_CELULAR && !CONFERIR && (!toque || /Windows NT|CrOS/.test(ua));
   $('computador').hidden = !computador;
   if (computador && !$('computador').firstChild) { const q = el('img'); q.src = 'img/qr.png'; q.alt = `Código QR para ${LINK}`; $('computador').append(el('div', 'logo'), el('p', '', 'O Valete é só para celular e tablet. Aponte a câmera para entrar na mesa:'), q, el('p', '', LINK.replace('https://', ''))); }
   const deitado = !computador && innerWidth > innerHeight && innerHeight < 480;
@@ -657,13 +659,16 @@ async function iniciar() {
   medir();
   await document.fonts.load('20px "Jersey 10"').catch(() => {});
   if (!conferirTela()) return;
-  let token = guarda.ler('token', null);
-  if (!token) { token = Array.from(crypto.getRandomValues(new Uint8Array(18)), (b) => b.toString(16).padStart(2, '0')).join(''); guarda.por('token', token); }
-  const aoConectar = (ok) => { if (ok) { if ($('rede').textContent === 'Reconectando…') $('rede').hidden = true; } else if (v) { clearTimeout(tRecado); $('rede').textContent = 'Reconectando…'; $('rede').hidden = false; } };
-  const op = { token, perfil: () => ({ nome: perfil.nome, bicho: perfil.bicho }), aoReceber: receber, aoConectar };
+  let token = CONFERIR ? null : guarda.ler('token', null);
+  if (!token) { token = Array.from(crypto.getRandomValues(new Uint8Array(18)), (b) => b.toString(16).padStart(2, '0')).join(''); if (!CONFERIR) guarda.por('token', token); }
+  const LIGANDO = ['Conectando à mesa…', 'Reconectando…', 'Sem conexão com a mesa. Tentando de novo…'];
+  const avisarRede = (t) => { clearTimeout(tRecado); $('rede').textContent = t; $('rede').hidden = !t; };
+  const aoConectar = (ok) => { if (!ok) avisarRede(LIGANDO[v ? 1 : 2]); else if (v && LIGANDO.includes($('rede').textContent)) avisarRede(''); };
+  const receberPrimeira = (m) => { if (m.t === 'estado' && LIGANDO.includes($('rede').textContent)) avisarRede(''); receber(m); };
+  const op = { token, perfil: () => ({ nome: perfil.nome, bicho: perfil.bicho }), aoReceber: receberPrimeira, aoConectar };
   const m = location.hash.match(/^#treino-?(\d)?/);
   treinando = !!m || !SERVIDOR || globalThis.VALETE_TREINO === true;
-  if (treinando) { const { treinar } = await import('./treino.js'); rede = treinar({ ...op, robos: Math.min(9, Math.max(1, Number(m?.[1] ?? 3))) }); } else rede = conectar({ ...op, url: SERVIDOR });
+  if (treinando) { const { treinar } = await import('./treino.js'); rede = treinar({ ...op, robos: Math.min(9, Math.max(1, Number(m?.[1] ?? 3))) }); } else { avisarRede(LIGANDO[0]); rede = conectar({ ...op, url: SERVIDOR }); }
 }
 iniciar();
 globalThis.__valete = { get v() { return v; }, get geo() { return geo; }, get ocupado() { return ocupado; } };

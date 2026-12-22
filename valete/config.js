@@ -1,6 +1,6 @@
 // Endereço do servidor na Cloudflare (termina em /mesa).
-// Exemplo: 'wss://valete.seu-nome.workers.dev/mesa'
-export const SERVIDOR = '';
+// Vazio = modo treino, contra robôs.
+export const SERVIDOR = 'wss://valete.aleexsoouza.workers.dev/mesa';
 
 // Link que a galera usa para entrar (aparece no botão "Chamar amigos").
 export const LINK = 'https://arekusoo.github.io/valete/';

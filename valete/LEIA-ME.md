@@ -3,20 +3,13 @@
 Jogo de cartas online em pixel art, para 2 a 10 pessoas, em celular (em pé) e tablet.
 
 - **Página do jogo:** esta pasta, publicada pelo GitHub Pages.
-- **Mesa online:** `servidor/`, publicada na Cloudflare (Worker + Durable Object, plano grátis). É ela que embaralha, guarda as cartas de cada um e conecta os celulares.
+- **Mesa online:** o servidor na Cloudflare (Worker + Durable Object, plano grátis), em `valete.aleexsoouza.workers.dev`. É ele que embaralha, guarda as cartas de cada um e conecta os celulares.
 
-## Ligar a mesa online
+## Como as partes se ligam
 
-1. Crie uma conta grátis em <https://dash.cloudflare.com/sign-up>.
-2. Abra este link e siga os passos na tela (ele pede para conectar o GitHub):
-   <https://deploy.workers.cloudflare.com/?url=https://github.com/arekusoo/arekusoo.github.io/tree/main/valete/servidor>
-3. No fim aparece um endereço parecido com `valete.SEU-NOME.workers.dev`.
-4. Coloque esse endereço em `config.js`, assim:
-   `export const SERVIDOR = 'wss://valete.SEU-NOME.workers.dev/mesa';`
-
-Enquanto `SERVIDOR` estiver vazio, o link abre em modo treino, contra robôs. O treino também abre com `#treino` no fim do link.
-
-Quem preferir o terminal: `cd servidor`, `npm install`, `npx wrangler deploy`.
+- O endereço do servidor fica em `config.js`. Com `SERVIDOR` vazio, o link abre em modo treino, contra robôs.
+- O servidor é publicado a partir do repositório `arekusoo/valete`: cada mudança enviada para lá entra no ar sozinha. A pasta `servidor/` daqui é a mesma coisa, e `servidor/src/sala.js` também é usado pelo treino. Mudou uma regra? Mude nos dois lugares.
+- `#treino` no fim do link abre uma mesa contra robôs. `#teste` abre a mesa online também no computador, só para conferência.
 
 ## Regras
 
