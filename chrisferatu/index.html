@@ -139,7 +139,7 @@ img{display:block;max-width:100%;height:auto}
     </div>
 
     <p class="erro" id="form-error" role="alert" hidden></p>
-    <a class="botao" id="btn-submit" href="https://wa.me/" target="_blank" rel="noopener">Confirmar pelo WhatsApp</a>
+    <a class="botao" id="btn-submit" href="https://api.whatsapp.com/send" target="_blank" rel="noopener">Confirmar pelo WhatsApp</a>
     <p class="dica">O WhatsApp abre na conversa do Chris com a mensagem pronta. É só enviar.</p>
   </form>
 
@@ -147,7 +147,7 @@ img{display:block;max-width:100%;height:auto}
     <h2 id="titulo-envio" tabindex="-1">Falta só enviar</h2>
     <p class="guia">Sua presença fica selada nas sombras quando esta mensagem chegar ao Chris:</p>
     <p class="previa" id="confirmation-summary"></p>
-    <a class="botao" id="btn-again" href="https://wa.me/" target="_blank" rel="noopener">Abrir o WhatsApp</a>
+    <a class="botao" id="btn-again" href="https://api.whatsapp.com/send" target="_blank" rel="noopener">Abrir o WhatsApp</a>
     <button class="botao vazado" type="button" id="btn-copy">Copiar a mensagem</button>
     <button class="link" type="button" id="btn-new-rsvp">Mudar minha resposta</button>
   </div>
@@ -195,7 +195,8 @@ img{display:block;max-width:100%;height:auto}
     $('btn-minus').disabled = acompanhantes === 0;
     $('btn-plus').disabled = acompanhantes === MAX_ACOMPANHANTES;
     $('confirmation-summary').textContent = mensagem();
-    const link = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensagem())}`;
+    // api.whatsapp.com em vez de wa.me: o redirecionamento do wa.me estraga os emojis
+    const link = `https://api.whatsapp.com/send?phone=${WHATSAPP}&text=${encodeURIComponent(mensagem())}`;
     $('btn-submit').href = $('btn-again').href = link;
     if (limpo(nome)) erro.hidden = true;
   }
