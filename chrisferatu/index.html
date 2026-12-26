@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Noite de Chrisferatu</title>
+<meta name="description" content="Festa de aniversário com tema de vampiro. Confirme sua presença.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#070707">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="A Noite de Chrisferatu">
+<meta property="og:description" content="Festa de aniversário, 30/12 às 19h. Confirme sua presença 🦇">
+<meta property="og:url" content="https://arekusoo.github.io/chrisferatu/">
+<meta property="og:image" content="https://arekusoo.github.io/chrisferatu/img/previa.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" href="img/icone.png">
+<link rel="apple-touch-icon" href="img/icone.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --fundo:#070707; --papel:#090909; --carmim:#b91c1c; --sangue:#dc2626; --pergaminho:#e7e2d5; --cinza:#b8b2a6;
+  --u:min(1vw,6.72px);              /* 1% da largura do convite */
+}
+@supports (width:1cqw){:root{--u:1cqw}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(circle at 50% 0,rgba(185,28,28,.24),transparent 55%) no-repeat,var(--fundo);color:var(--pergaminho);font:18px/1.45 'EB Garamond',Georgia,serif;overflow-x:clip}
+img{display:block;max-width:100%;height:auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* O convite: moldura.jpg repete as linhas laterais da arte em toda a altura */
+.convite{container-type:inline-size;width:100%;max-width:672px;margin:0 auto;background:var(--papel) url(img/moldura.jpg) repeat-y top/100% auto;overflow:hidden}
+@media (min-width:720px){.convite{margin:40px auto;box-shadow:0 28px 80px #000,0 0 60px rgba(185,28,28,.2)}}
+</style>
+</head>
+<body>
+<main class="convite">
+
+<!-- Topo: arte em JPEG, com os textos de informação por cima -->
+<style>
+.topo{position:relative;padding-bottom:calc(var(--u)*3.4)}
+.topo img{width:100%}
+.topo h1,.topo p{position:absolute;left:0;right:0;top:calc(var(--u)*var(--y));margin:0;transform:translateY(-50%);text-align:center;white-space:nowrap;line-height:1}
+.topo .noite,.topo .festa{font-family:Cinzel,serif;font-weight:600;text-transform:uppercase}
+.topo .noite{--y:52.9;font-size:calc(var(--u)*4.4);letter-spacing:.34em;text-indent:.34em}
+.topo .festa{--y:82.8;font-size:calc(var(--u)*3.6);letter-spacing:.16em;text-indent:.16em}
+.topo .quando{--y:105;font-size:calc(var(--u)*5.3)}
+.topo .onde{--y:111.5;font-size:calc(var(--u)*6.7);font-weight:600;color:#cb2420}
+.topo .salao{--y:117.3;font-size:calc(var(--u)*5)}
+.chama{position:absolute;left:calc(var(--u)*var(--cx));top:calc(var(--u)*var(--cy));width:calc(var(--u)*17);aspect-ratio:1;margin:calc(var(--u)*-8.5);border-radius:50%;background:radial-gradient(circle,rgba(255,170,80,.36),rgba(255,110,40,.13) 42%,transparent 68%);pointer-events:none;animation:chama 2.3s ease-in-out infinite}
+.chama:nth-of-type(2){animation-duration:2.9s;animation-delay:-1.1s}
+.chama:nth-of-type(3){animation-duration:1.9s;animation-delay:-.6s}
+@keyframes chama{0%,100%{opacity:.55;transform:scale(.94)}35%{opacity:1;transform:scale(1.06)}70%{opacity:.7;transform:scale(.98)}}
+</style>
+<header class="topo">
+  <img src="img/topo.jpg" width="1296" height="1519" fetchpriority="high" alt="Gravura gótica: lua de sangue com morcegos, mão com anéis de rubi segurando um frasco vermelho, carta Convite Especial O Vampiro, candelabro aceso e duas taças com bebida vermelha.">
+  <i class="chama" style="--cx:11.9;--cy:90.3"></i>
+  <i class="chama" style="--cx:6.9;--cy:94"></i>
+  <i class="chama" style="--cx:16.7;--cy:94.3"></i>
+  <h1 class="noite">A noite de <span class="sr">Chrisferatu</span></h1>
+  <p class="festa">Festa de aniversário</p>
+  <p class="quando"><span class="sr">30/12, </span>quarta-feira, às 19h</p>
+  <p class="onde">Residencial Maron</p>
+  <p class="salao">Salão de Festas</p>
+</header>
+
+<!-- Traje -->
+<style>
+.traje{text-align:center;padding:0 9%}
+.traje h2{margin:calc(var(--u)*3) auto 0;width:min(64%,330px)}
+.traje img{width:100%}
+.traje p{margin:14px 0 0;font-size:clamp(21px,calc(var(--u)*4.6),29px);line-height:1.25}
+.ornamento{width:66%;margin:30px auto 26px}
+</style>
+<section class="traje">
+  <h2><img src="img/traje.jpg" width="642" height="552" alt="Traje"></h2>
+  <p>Roupa preta ou fantasia de vampiro</p>
+</section>
+<img class="ornamento" src="img/ornamento.jpg" width="769" height="76" alt="">
+
+<!-- Confirmação de presença -->
+<style>
+.rsvp{margin:0 6.5%;padding:26px clamp(18px,5%,32px) 28px;background:#0c0a0a;border:1px solid rgba(185,28,28,.55);border-radius:12px}
+.rsvp h2{margin:0;font:600 clamp(23px,calc(var(--u)*4.4),29px)/1.2 Cinzel,serif;text-align:center}
+.rsvp .guia{margin:8px 0 24px;text-align:center;color:var(--cinza);font-size:18px;line-height:1.35;text-wrap:balance}
+.campo{margin-bottom:22px}
+.rotulo{display:block;margin-bottom:8px;font:600 13px/1.4 Cinzel,serif;letter-spacing:.1em;text-transform:uppercase}
+.rotulo small{font:400 16px 'EB Garamond',Georgia,serif;letter-spacing:0;text-transform:none;color:var(--cinza)}
+.rotulo b{color:#ef4444}
+.rsvp input{display:block;width:100%;padding:12px 16px;border:1px solid rgba(185,28,28,.5);border-radius:8px;background:var(--fundo);color:var(--pergaminho);font:18px/1.4 'EB Garamond',Georgia,serif}
+.rsvp ::placeholder{color:#8d877c;opacity:1}
+.rsvp input:focus{outline:2px solid var(--sangue);outline-offset:1px}
+.contador{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px;border:1px solid rgba(185,28,28,.5);border-radius:8px;background:var(--fundo);text-align:center}
+.contador button{flex:none;width:48px;height:48px;border:1px solid rgba(220,38,38,.7);border-radius:8px;background:#1b0b0d;color:var(--pergaminho);font:600 26px/1 'EB Garamond',Georgia,serif;cursor:pointer;touch-action:manipulation}
+.contador button:disabled{opacity:.35;cursor:default}
+.contador output{display:block;font:700 30px/1 Cinzel,serif}
+.contador span{color:var(--cinza);font-size:16px}
+.total{margin:10px 0 0;text-align:center;color:var(--cinza)}
+.total strong{color:#ef4444;font-weight:600}
+.erro{margin:0 0 16px;padding:10px 14px;border:1px solid var(--sangue);border-radius:8px;background:rgba(220,38,38,.12);text-align:center}
+.botao{display:block;width:100%;min-height:52px;padding:15px 12px;border:1px solid #ef4444;border-radius:8px;background:linear-gradient(#dc2626,#7f1d1d);color:#fff6ee;font:600 15px/1.35 Cinzel,serif;letter-spacing:.08em;text-transform:uppercase;text-align:center;text-decoration:none;cursor:pointer;box-shadow:0 6px 22px rgba(185,28,28,.38)}
+.botao:hover{background:linear-gradient(#ef4444,#991b1b)}
+.botao.vazado{margin-top:12px;border-color:rgba(231,226,213,.4);background:none;box-shadow:none;color:var(--pergaminho)}
+.botao.vazado:hover{border-color:var(--pergaminho)}
+.dica{margin:12px 0 0;text-align:center;color:var(--cinza);font-size:17px;line-height:1.35;text-wrap:balance}
+.previa{margin:0 0 20px;padding:14px 16px;border-left:0;border-radius:8px;background:#171213;white-space:pre-line;overflow-wrap:anywhere;font-size:17px;line-height:1.4}
+.link{display:block;margin:16px auto 0;padding:10px;border:0;background:none;color:var(--cinza);font:17px 'EB Garamond',Georgia,serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.rsvp a:focus-visible,.rsvp button:focus-visible{outline:2px solid var(--pergaminho);outline-offset:3px}
+</style>
+<section class="rsvp" id="rsvp-section">
+  <form id="rsvp-form" novalidate>
+    <h2>Sele sua presença</h2>
+    <p class="guia">Informe seu nome e quantos acompanhantes irão com você.</p>
+
+    <div class="campo">
+      <label class="rotulo" for="guest-name">Nome completo <b aria-hidden="true">*</b></label>
+      <input type="text" id="guest-name" name="guestName" required maxlength="80" autocomplete="name" placeholder="Ex.: Ana Beatriz Souza">
+    </div>
+
+    <div class="campo" role="group" aria-labelledby="rotulo-acomp">
+      <span class="rotulo" id="rotulo-acomp">Acompanhantes (0 a 10)</span>
+      <div class="contador">
+        <button type="button" id="btn-minus" aria-label="Diminuir acompanhantes">−</button>
+        <div><output id="companions-count">0</output><span id="companions-label">acompanhantes</span></div>
+        <button type="button" id="btn-plus" aria-label="Aumentar acompanhantes">+</button>
+      </div>
+      <p class="total">Total nesta confirmação: <strong id="total-party">1 pessoa</strong></p>
+    </div>
+
+    <div class="campo" id="campo-quem" hidden>
+      <label class="rotulo" for="guest-companions">Quem vai com você <small>(opcional)</small></label>
+      <input type="text" id="guest-companions" name="guestCompanions" maxlength="160" autocomplete="off" placeholder="Ex.: Bia e João">
+    </div>
+
+    <p class="erro" id="form-error" role="alert" hidden></p>
+    <a class="botao" id="btn-submit" href="https://wa.me/" target="_blank" rel="noopener">Confirmar pelo WhatsApp</a>
+    <p class="dica">O WhatsApp abre na conversa do Chris com a mensagem pronta. É só enviar.</p>
+  </form>
+
+  <div id="confirmation-message" hidden>
+    <h2 id="titulo-envio" tabindex="-1">Falta só enviar</h2>
+    <p class="guia">Sua presença fica selada nas sombras quando esta mensagem chegar ao Chris:</p>
+    <p class="previa" id="confirmation-summary"></p>
+    <a class="botao" id="btn-again" href="https://wa.me/" target="_blank" rel="noopener">Abrir o WhatsApp</a>
+    <button class="botao vazado" type="button" id="btn-copy">Copiar a mensagem</button>
+    <button class="link" type="button" id="btn-new-rsvp">Mudar minha resposta</button>
+  </div>
+</section>
+
+<!-- Rodapé -->
+<style>
+.fim{position:relative;margin-top:calc(var(--u)*5)}
+.fim img{width:100%}
+.fim p{position:absolute;left:0;right:0;top:46.5%;margin:0;transform:translateY(-50%);text-align:center;white-space:nowrap;font-style:italic;font-size:calc(var(--u)*4.7);line-height:1}
+</style>
+<footer class="fim">
+  <img src="img/rodape.jpg" width="1296" height="219" alt="">
+  <p>mais um ano de vida eterna</p>
+</footer>
+</main>
+
+<script>
+{
+  // Número que recebe as confirmações (país + DDD + número), em base64 para robô de spam não achar no código.
+  // Para trocar, rode btoa('número') no console do navegador e cole o resultado aqui.
+  const WHATSAPP = atob('NTU5Mjk4MjA0MzgwNQ==');
+  const MAX_ACOMPANHANTES = 10;
+
+  const $ = id => document.getElementById(id);
+  const form = $('rsvp-form'), envio = $('confirmation-message'), erro = $('form-error');
+  const nome = $('guest-name'), quem = $('guest-companions');
+  let acompanhantes = 0;
+
+  const limpo = campo => campo.value.trim().replace(/\s+/g, ' ');
+  const pessoas = n => n === 1 ? '1 pessoa' : `${n} pessoas`;
+
+  function mensagem() {
+    const nomes = limpo(quem).replace(/[\s.,;!]+$/, '');
+    if (!acompanhantes) return `Oi, Chris! ${limpo(nome)} aqui 🦇\nPode me esperar na Noite de Chrisferatu 🖤`;
+    return `Oi, Chris! ${limpo(nome)} aqui 🦇\nPode me esperar na Noite de Chrisferatu!\n`
+      + `Vou com ${nomes || 'mais ' + pessoas(acompanhantes)}, somos ${acompanhantes + 1} no total 🖤`;
+  }
+
+  function atualiza() {
+    $('companions-count').value = acompanhantes;
+    $('companions-label').textContent = acompanhantes === 1 ? 'acompanhante' : 'acompanhantes';
+    $('total-party').textContent = pessoas(acompanhantes + 1);
+    $('campo-quem').hidden = acompanhantes === 0;
+    $('btn-minus').disabled = acompanhantes === 0;
+    $('btn-plus').disabled = acompanhantes === MAX_ACOMPANHANTES;
+    $('confirmation-summary').textContent = mensagem();
+    const link = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensagem())}`;
+    $('btn-submit').href = $('btn-again').href = link;
+    if (limpo(nome)) erro.hidden = true;
+  }
+
+  function mostraEnvio(sim) {
+    form.hidden = sim;
+    envio.hidden = !sim;
+  }
+
+  $('btn-minus').addEventListener('click', () => { if (acompanhantes > 0) acompanhantes--; atualiza(); });
+  $('btn-plus').addEventListener('click', () => { if (acompanhantes < MAX_ACOMPANHANTES) acompanhantes++; atualiza(); });
+  form.addEventListener('input', atualiza);
+  form.addEventListener('submit', e => e.preventDefault());
+  form.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); $('btn-submit').click(); } });
+
+  $('btn-submit').addEventListener('click', e => {
+    if (!limpo(nome)) {
+      e.preventDefault();
+      erro.textContent = 'Escreva seu nome para confirmar.';
+      erro.hidden = false;
+      nome.focus();
+      return;
+    }
+    // troca a tela depois que o link já abriu
+    setTimeout(() => { mostraEnvio(true); $('titulo-envio').focus({ preventScroll: true }); $('rsvp-section').scrollIntoView({ block: 'center' }); }, 400);
+  });
+
+  $('btn-copy').addEventListener('click', async e => {
+    const botao = e.currentTarget;
+    try { await navigator.clipboard.writeText(mensagem()); botao.textContent = 'Copiada! Agora cole no WhatsApp'; }
+    catch { botao.textContent = 'Selecione o texto acima e copie'; }
+    setTimeout(() => { botao.textContent = 'Copiar a mensagem'; }, 4000);
+  });
+
+  $('btn-new-rsvp').addEventListener('click', () => { mostraEnvio(false); nome.focus(); });
+
+  atualiza();
+}
+</script>
+</body>
+</html>
